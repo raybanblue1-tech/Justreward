@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Fortnite Reward Tracker</title>
+  <style>
+    :root {
+      --bg-base: #090d1f;
+      --bg-glow-1: rgba(56, 189, 248, 0.16);
+      --bg-glow-2: rgba(168, 85, 247, 0.18);
+      --card: rgba(20, 28, 56, 0.78);
+      --card-inner: rgba(11, 16, 36, 0.65);
+      --card-border: rgba(125, 211, 252, 0.18);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --blue: #3b82f6;
+      --purple: #a855f7;
+      --gold: #fbbf24;
+      --green: #34d399;
+      --danger: #fb7185;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 10% 0%, var(--bg-glow-1), transparent 45%),
+        radial-gradient(circle at 90% 15%, var(--bg-glow-2), transparent 45%);
+      background-attachment: fixed;
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(9, 13, 31, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--card-border);
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      background: linear-gradient(90deg, #38bdf8, #c084fc, #fbbf24);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-icon {
+      background: rgba(30, 41, 82, 0.8);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 8px 11px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.2s ease;
+    }
+
+    .btn-icon:active {
+      transform: scale(0.96);
+    }
+
+    /* Container */
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Add Player Bar */
+    .add-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    input[type="text"], input[type="number"] {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 0.95rem;
+      outline: none;
+      backdrop-filter: blur(8px);
+    }
+
+    input::placeholder {
+      color: #64748b;
+    }
+
+    input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      color: white;
+      border: none;
+      padding: 0 18px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .search-box {
+      margin-bottom: 18px;
+    }
+
+    /* Player Card */
+    .player-card {
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 15px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.28);
+    }
+
+    .player-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(125, 211, 252, 0.12);
+    }
+
+    .player-name {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+
+    .player-stats {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 0.75rem;
+      color: var(--green);
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-weight: 700;
+    }
+
+    .btn-del-player {
+      background: rgba(251, 113, 133, 0.1);
+      border: 1px solid rgba(251, 113, 133, 0.2);
+      color: var(--danger);
+      font-size: 1rem;
+      cursor: pointer;
+      padding: 6px 9px;
+      border-radius: 10px;
+    }
+
+    /* Rule Row */
+    .rule-row {
+      background: var(--card-inner);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 14px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+    }
+
+    .rule-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .rule-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .rule-title {
+      font-weight: 700;
+      font-size: 0.93rem;
+    }
+
+    .rule-reward {
+      font-size: 0.75rem;
+      color: #fef08a;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      padding: 3px 8px;
+      border-radius: 99px;
+      font-weight: 700;
+    }
+
+    .rule-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .progress-wrap {
+      flex: 1;
+    }
+
+    .progress-text {
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+      color: #cbd5e1;
+    }
+
+    .progress-bar-bg {
+      height: 9px;
+      background: rgba(51, 65, 85, 0.65);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--cyan), var(--purple));
+      border-radius: 99px;
+      transition: width 0.25s ease;
+    }
+
+    .progress-bar-fill.ready {
+      background: linear-gradient(90deg, #10b981, #34d399);
+      box-shadow: 0 0 10px rgba(52, 211, 153, 0.5);
+    }
+
+    .counter-btns {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .btn-step {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: 1px solid var(--card-border);
+      background: rgba(30, 41, 82, 0.85);
+      color: var(--text);
+      font-size: 1.2rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-step.plus {
+      background: linear-gradient(135deg, var(--cyan), var(--blue));
+      border: none;
+      color: #041024;
+      box-shadow: 0 3px 10px rgba(56, 189, 248, 0.35);
+    }
+
+    .btn-claim {
+      margin-top: 10px;
+      width: 100%;
+      padding: 11px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(90deg, #fbbf24, #f59e0b);
+      color: #1e1b05;
+      font-weight: 900;
+      font-size: 0.9rem;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(251, 191, 36, 0.35);
+    }
+
+    /* Modals */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(5, 8, 20, 0.82);
+      backdrop-filter: blur(8px);
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .modal.active {
+      display: block;
+    }
+
+    .modal-content {
+      max-width: 550px;
+      margin: 16px auto;
+      background: #131b38;
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+      background: var(--bg-base);
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid var(--card-border);
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 9px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      color: white;
+    }
+
+    /* Rekap & Log */
+    .rekap-card {
+      background: var(--card-inner);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .rekap-name {
+      font-weight: 800;
+      font-size: 1rem;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .rekap-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .badge {
+      background: rgba(30, 41, 82, 0.8);
+      border: 1px solid var(--card-border);
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .log-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      font-size: 0.85rem;
+    }
+
+    .log-item:last-child {
+      border-bottom: none;
+    }
+
+    .log-time {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .log-badge-add { color: var(--cyan); font-weight: 700; }
+    .log-badge-claim { color: var(--gold); font-weight: 700; }
+    .log-badge-sub { color: var(--danger); font-weight: 700; }
+
+    /* Settings */
+    .setting-item {
+      background: var(--card-inner);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .setting-grid {
+      display: grid;
+      grid-template-columns: 1fr 80px;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .label-sm {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .btn-danger-sm {
+      background: rgba(251, 113, 133, 0.14);
+      color: var(--danger);
+      border: 1px solid rgba(251, 113, 133, 0.3);
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 40px 16px;
+      font-size: 0.92rem;
+      background: var(--card);
+      border: 1px dashed var(--card-border);
+      border-radius: 18px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>👑 FORTNITE REWARD</h1>
+    <div class="header-actions">
+      <button class="btn-icon" onclick="openHistory()">📜 Riwayat</button>
+      <button class="btn-icon" onclick="openSettings()">⚙️ Event</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="add-bar">
+      <input type="text" id="newPlayerName" placeholder="Nama pemain baru..." onkeypress="if(event.key==='Enter') addPlayer()" />
+      <button class="btn-primary" onclick="addPlayer()">+ Tambah</button>
+    </div>
+
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="🔍 Cari nama anak..." oninput="renderPlayers()" />
+    </div>
+
+    <div id="playersList"></div>
+  </div>
+
+  <!-- Modal Riwayat & Rekap Season -->
+  <div id="historyModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>📜 Riwayat & Rekap Season</h2>
+        <button class="btn-icon" onclick="closeHistory()">Tutup</button>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" id="tabRekapBtn" onclick="switchHistoryTab('rekap')">🏆 Rekap Season</button>
+        <button class="tab-btn" id="tabLogBtn" onclick="switchHistoryTab('log')">🕒 Log Aktivitas</button>
+      </div>
+
+      <div id="historyContent"></div>
+
+      <button class="btn-danger-sm" style="width: 100%; padding: 11px; margin-top: 14px;" onclick="resetSeason()">🔄 Reset Poin & Riwayat (Ganti Season)</button>
+    </div>
+  </div>
+
+  <!-- Modal Pengaturan / Edit Rules -->
+  <div id="settingsModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>⚙️ Edit Aturan & Target</h2>
+        <button class="btn-icon" onclick="closeSettings()">Tutup</button>
+      </div>
+
+      <div id="rulesEditor"></div>
+
+      <button class="btn-primary" style="width: 100%; padding: 12px; margin-bottom: 10px;" onclick="addNewRule()">+ Tambah Mode / Event Baru</button>
+      <button class="btn-icon" style="width: 100%; padding: 12px; color: var(--green); border-color: var(--green);" onclick="saveSettings()">💾 Simpan Perubahan</button>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_RULES = [
+      { id: 'br', name: '👑 Battle Royale', target: 4, reward: 'Free 1 Jam' },
+      { id: 'reload', name: '⚡ Reload BR', target: 6, reward: 'Free 1 Jam' },
+      { id: 'sprite', name: '🧚 Event Sprite (Lv 5)', target: 3, reward: 'Free 30 Menit' }
+    ];
+
+    let rules = JSON.parse(localStorage.getItem('fn_rules')) || DEFAULT_RULES;
+    let players = JSON.parse(localStorage.getItem('fn_players')) || [];
+    let historyLogs = JSON.parse(localStorage.getItem('fn_history')) || [];
+    let currentHistoryTab = 'rekap';
+
+    function saveData() {
+      localStorage.setItem('fn_rules', JSON.stringify(rules));
+      localStorage.setItem('fn_players', JSON.stringify(players));
+      localStorage.setItem('fn_history', JSON.stringify(historyLogs));
+    }
+
+    function addLog(playerName, text, type) {
+      const now = new Date();
+      const timeStr = now.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) + ', ' +
+                      now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      historyLogs.unshift({
+        id: Date.now(),
+        time: timeStr,
+        playerName,
+        text,
+        type
+      });
+      if (historyLogs.length > 250) historyLogs.pop();
+    }
+
+    function addPlayer() {
+      const input = document.getElementById('newPlayerName');
+      const name = input.value.trim();
+      if (!name) return;
+
+      players.unshift({
+        id: Date.now().toString(),
+        name: name,
+        scores: {},
+        totals: {},
+        claimedCount: 0
+      });
+
+      input.value = '';
+      saveData();
+      renderPlayers();
+    }
+
+    function deletePlayer(id) {
+      if (!confirm('Hapus data pemain ini?')) return;
+      players = players.filter(p => p.id !== id);
+      saveData();
+      renderPlayers();
+    }
+
+    function updateScore(playerId, ruleId, delta) {
+      const player = players.find(p => p.id === playerId);
+      const rule = rules.find(r => r.id === ruleId);
+      if (!player || !rule) return;
+
+      if (!player.totals) player.totals = {};
+
+      const current = player.scores[ruleId] || 0;
+      if (delta < 0 && current <= 0) return;
+
+      player.scores[ruleId] = Math.max(0, current + delta);
+
+      const currentTotal = player.totals[ruleId] || 0;
+      player.totals[ruleId] = Math.max(0, currentTotal + delta);
+
+      if (delta > 0) {
+        addLog(player.name, `+1 ${rule.name}`, 'add');
+      } else {
+        addLog(player.name, `-1 ${rule.name} (Koreksi)`, 'sub');
+      }
+
+      saveData();
+      renderPlayers();
+    }
+
+    function claimReward(playerId, ruleId) {
+      const player = players.find(p => p.id === playerId);
+      const rule = rules.find(r => r.id === ruleId);
+      if (!player || !rule) return;
+
+      const current = player.scores[ruleId] || 0;
+      if (current < rule.target) return;
+
+      player.scores[ruleId] = current - rule.target;
+      player.claimedCount = (player.claimedCount || 0) + 1;
+
+      addLog(player.name, `🎉 Klaim ${rule.reward} (${rule.name})`, 'claim');
+
+      saveData();
+      renderPlayers();
+      alert(`Mantap! ${player.name} berhasil klaim: ${rule.reward} (${rule.name})`);
+    }
+
+    function renderPlayers() {
+      const container = document.getElementById('playersList');
+      const query = document.getElementById('searchInput').value.toLowerCase();
+      const filtered = players.filter(p => p.name.toLowerCase().includes(query));
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="empty-state">Belum ada pemain. Tambahkan nama anak di atas untuk mulai mencatat Crown & Sprite.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(player => {
+        const rulesHtml = rules.map(rule => {
+          const score = player.scores[rule.id] || 0;
+          const pct = Math.min(100, Math.round((score / rule.target) * 100));
+          const isReady = score >= rule.target;
+
+          return `
+            <div class="rule-row">
+              <div class="rule-top">
+                <span class="rule-title">${rule.name}</span>
+                <span class="rule-reward">🎁 ${rule.reward}</span>
+              </div>
+              <div class="rule-controls">
+                <div class="progress-wrap">
+                  <div class="progress-text">
+                    <span>${score} / ${rule.target}</span>
+                    <span>${pct}%</span>
+                  </div>
+                  <div class="progress-bar-bg">
+                    <div class="progress-bar-fill ${isReady ? 'ready' : ''}" style="width: ${pct}%"></div>
+                  </div>
+                </div>
+                <div class="counter-btns">
+                  <button class="btn-step" onclick="updateScore('${player.id}', '${rule.id}', -1)">-</button>
+                  <button class="btn-step plus" onclick="updateScore('${player.id}', '${rule.id}', 1)">+</button>
+                </div>
+              </div>
+              ${isReady ? `<button class="btn-claim" onclick="claimReward('${player.id}', '${rule.id}')">🏆 KLAIM ${rule.reward.toUpperCase()}</button>` : ''}
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="player-card">
+            <div class="player-header">
+              <div>
+                <div class="player-name">${player.name}</div>
+                <div class="player-stats">Total Klaim: ${player.claimedCount || 0}x</div>
+              </div>
+              <button class="btn-del-player" onclick="deletePlayer('${player.id}')" title="Hapus">🗑️</button>
+            </div>
+            ${rulesHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openHistory() {
+      renderHistoryContent();
+      document.getElementById('historyModal').classList.add('active');
+    }
+
+    function closeHistory() {
+      document.getElementById('historyModal').classList.remove('active');
+    }
+
+    function switchHistoryTab(tab) {
+      currentHistoryTab = tab;
+      document.getElementById('tabRekapBtn').classList.toggle('active', tab === 'rekap');
+      document.getElementById('tabLogBtn').classList.toggle('active', tab === 'log');
+      renderHistoryContent();
+    }
+
+    function renderHistoryContent() {
+      const container = document.getElementById('historyContent');
+
+      if (currentHistoryTab === 'rekap') {
+        if (players.length === 0) {
+          container.innerHTML = `<div class="empty-state">Belum ada data pemain.</div>`;
+          return;
+        }
+
+        const sorted = [...players].sort((a, b) => {
+          const sumA = Object.values(a.totals || {}).reduce((acc, v) => acc + v, 0);
+          const sumB = Object.values(b.totals || {}).reduce((acc, v) => acc + v, 0);
+          return sumB - sumA;
+        });
+
+        container.innerHTML = sorted.map((p, idx) => {
+          const totals = p.totals || {};
+          const badges = rules.map(r => `<span class="badge">${r.name}: <b>${totals[r.id] || 0}</b></span>`).join('');
+          return `
+            <div class="rekap-card">
+              <div class="rekap-name">
+                <span>#${idx + 1} ${p.name}</span>
+                <span style="color: var(--gold); font-size: 0.85rem;">🎁 ${p.claimedCount || 0}x Klaim</span>
+              </div>
+              <div class="rekap-grid">${badges}</div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        if (historyLogs.length === 0) {
+          container.innerHTML = `<div class="empty-state">Belum ada aktivitas tercatat.</div>`;
+          return;
+        }
+
+        container.innerHTML = `<div class="rekap-card">` + historyLogs.map(log => {
+          const cls = log.type === 'claim' ? 'log-badge-claim' : (log.type === 'sub' ? 'log-badge-sub' : 'log-badge-add');
+          return `
+            <div class="log-item">
+              <div>
+                <b>${log.playerName}</b><br/>
+                <span class="${cls}">${log.text}</span>
+              </div>
+              <span class="log-time">${log.time}</span>
+            </div>
+          `;
+        }).join('') + `</div>`;
+      }
+    }
+
+    function resetSeason() {
+      if (!confirm('Reset semua poin, total season, dan log riwayat? (Daftar nama anak tetap tersimpan)')) return;
+      players.forEach(p => {
+        p.scores = {};
+        p.totals = {};
+        p.claimedCount = 0;
+      });
+      historyLogs = [];
+      saveData();
+      renderPlayers();
+      renderHistoryContent();
+      alert('Season berhasil di-reset! Siap untuk season baru.');
+    }
+
+    function openSettings() {
+      renderRulesEditor();
+      document.getElementById('settingsModal').classList.add('active');
+    }
+
+    function closeSettings() {
+      document.getElementById('settingsModal').classList.remove('active');
+    }
+
+    function renderRulesEditor() {
+      const editor = document.getElementById('rulesEditor');
+      editor.innerHTML = rules.map((r, idx) => `
+        <div class="setting-item" data-idx="${idx}">
+          <div class="setting-grid">
+            <div>
+              <span class="label-sm">Nama Mode / Event</span>
+              <input type="text" class="edit-name" value="${r.name}" />
+            </div>
+            <div>
+              <span class="label-sm">Target</span>
+              <input type="number" class="edit-target" min="1" value="${r.target}" />
+            </div>
+          </div>
+          <div style="display: flex; gap: 8px; align-items: flex-end;">
+            <div style="flex: 1;">
+              <span class="label-sm">Hadiah</span>
+              <input type="text" class="edit-reward" value="${r.reward}" />
+            </div>
+            <button class="btn-danger-sm" onclick="removeRule(${idx})">Hapus</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addNewRule() {
+      rules.push({
+        id: 'rule_' + Date.now(),
+        name: '🎮 Mode Baru',
+        target: 5,
+        reward: 'Free 1 Jam'
+      });
+      renderRulesEditor();
+    }
+
+    function removeRule(idx) {
+      if (rules.length <= 1) {
+        alert('Minimal harus ada 1 aturan.');
+        return;
+      }
+      rules.splice(idx, 1);
+      renderRulesEditor();
+    }
+
+    function saveSettings() {
+      const items = document.querySelectorAll('.setting-item');
+      const updated = [];
+      items.forEach((item, idx) => {
+        const name = item.querySelector('.edit-name').value.trim() || 'Mode';
+        const target = Math.max(1, parseInt(item.querySelector('.edit-target').value) || 1);
+        const reward = item.querySelector('.edit-reward').value.trim() || 'Free';
+        updated.push({
+          id: rules[idx].id,
+          name,
+          target,
+          reward
+        });
+      });
+
+      rules = updated;
+      saveData();
+      renderPlayers();
+      closeSettings();
+    }
+
+    renderPlayers();
+  </script>
+</body>
+</html>
